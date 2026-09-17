@@ -56,7 +56,7 @@ MiniRocket은 길이 9의 고정 커널 84개와 dilation 32개로 시계열을 
 
 ## 기술 스택
 
-Python, PyTorch, scikit-learn, MiniRocket(sktime), SHAP, pandas
+Python, PyTorch, scikit-learn, MiniRocket, SHAP, pandas
 
 ## 프로젝트 정보
 
