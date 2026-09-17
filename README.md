@@ -14,18 +14,27 @@ Explainable AI(XAI) 관점에서 수면 데이터를 다룬다. 블랙박스 문
 
 ## 결과
 
-| 과제 | 모델 | 지표 | 값 |
-|---|---|---|---:|
-| 수면 장애 탐지 (ML) | RandomForest, 상위 5개 하이브리드 특징 | F1 / Precision / Recall | 0.913 / 0.955 / 0.875 |
-| 수면 장애 탐지 (ML) | 같은 모델 | AUC | 0.963 |
+수면 이상 탐지(ML)는 세 가지 접근을 비교했다. 정상군 10명, 비정상군 100명의 Sleep-EDF 데이터를 쓰고 정상군은 증강했다.
 
-값은 `SleepAnomaly_ML/ForGithub/model.ipynb`의 출력이다.
+| 접근 | 입력 | Accuracy | AUC | F1 | Precision | Recall |
+|---|---|---:|---:|---:|---:|---:|
+| RandomForest 단독 | 모든 특징 | 0.9908 | 0.9953 | 0.9909 | 0.9827 | 0.9993 |
+| MiniRocket + RandomForest | MiniRocket 특징 10,000개 | 0.9498 | 0.9917 | 0.9484 | 0.9847 | 0.9146 |
+| RandomForest + 특징 선택 (초경량) | Hypnogram 특징 6개 | 0.9166 | 0.9626 | 0.9166 | 0.9166 | 0.9166 |
+
+초경량 모델의 값은 `SleepAnomaly_ML/ForGithub/model.ipynb` 출력이고, 나머지 둘은 발표 자료(BITAmin 2025-1 시계열 1조)의 결과 요약이다. 초경량 모델의 대리 트리(surrogate tree)는 F1 0.879다.
 
 ## 내 역할
 
-수면 장애 탐지와 MiniRocket을 쓴 수면 단계 예측 실험을 맡았다. 장애 탐지는 RandomForest로 모델을 만들고 SHAP으로 특징 기여도를 분석해 상위 5개 특징만 남긴 경량 모델로 줄였다 (`SleepAnomaly_ML/`).
+수면 이상 탐지의 머신러닝 모델을 맡았다. RandomForest 단독 모델, MiniRocket으로 시계열 특징을 뽑아 RandomForest에 넣는 경량 모델, Hypnogram 특징만 쓰는 초경량 모델을 만들고 SHAP과 permutation importance로 해석했다 (`SleepAnomaly_ML/`).
 
 ## 구조와 설계 결정
+
+이상 탐지 모델로 RandomForest를 고른 이유는 세 가지다. 트리 분기로 어떤 특징과 기준값이 예측을 갈랐는지 볼 수 있고, 여러 트리를 독립으로 학습해 과적합이 적으며, Hypnogram처럼 라벨 정밀도와 양이 제한된 작은 데이터에서도 성능이 안정적이다.
+
+MiniRocket은 길이 9의 고정 커널 84개와 dilation 32개로 시계열을 곱셈 없이 벡터화한다. 커널·dilation·bias 조합으로 특징 10,000개를 만들어 RandomForest에 넣었다. 단독 RandomForest보다 F1이 0.04 낮지만 특징 추출이 빨라 경량화에 유리하다. permutation importance로 어떤 커널 출력이 예측을 좌우했는지, 입력 구간을 마스킹해 어떤 시점이 중요한지 확인했다.
+
+초경량 모델은 Hypnogram에서 임상 지표(총 수면 시간, 수면 효율, REM 잠복기, 각성 횟수 등)를 뽑아 쓴다. 상관계수 0.9 이상인 특징 쌍은 target과 상관이 낮은 쪽을 지워 다중공선성을 없애고, permutation importance와 Gini importance를 곱한 값으로 최종 6개 특징만 남겼다. 트리 기반이라 규칙으로 바꿀 수 있고, 모바일 기기에서 모을 수 있는 데이터만 써서 on-device 처리가 가능하다.
 
 수면 단계 예측 딥러닝은 네 가지 구조를 실험했다.
 
@@ -47,7 +56,7 @@ Explainable AI(XAI) 관점에서 수면 데이터를 다룬다. 블랙박스 문
 
 ## 기술 스택
 
-Python, PyTorch, scikit-learn, SHAP, pandas
+Python, PyTorch, scikit-learn, MiniRocket(sktime), SHAP, pandas
 
 ## 프로젝트 정보
 
