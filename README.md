@@ -28,7 +28,7 @@ Explainable AI(XAI) 관점에서 수면 데이터를 다룬다. 블랙박스 문
 
 ## 내 역할
 
-수면 이상 탐지의 머신러닝 모델을 맡았다. RandomForest 단독 모델, MiniRocket으로 시계열 특징을 뽑아 RandomForest에 넣는 경량 모델, Hypnogram 특징만 쓰는 초경량 모델을 만들고 SHAP과 permutation importance로 해석했다 (`SleepAnomaly_ML/`).
+수면 이상 탐지의 머신러닝 모델을 맡았다. RandomForest 단독 모델, MiniRocket으로 시계열 특징을 뽑아 RandomForest에 넣는 경량 모델, Hypnogram 특징만 쓰는 초경량 모델을 만들고 permutation importance로 해석했다 (`SleepAnomaly_ML/`).
 
 ## 구조와 설계 결정
 
